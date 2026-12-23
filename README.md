@@ -1,22 +1,84 @@
 # StockFlow
 
-StockFlow is a local inventory management project for learning software engineering. It manages products, categories and suppliers, records stock movements, and displays dashboards and reports.
+StockFlow is a local inventory management system built to demonstrate a complete web application, from a responsive interface to transactional database writes. It manages a product catalog and records purchases and sales while keeping stock balances and movement history consistent.
 
-The backend uses FastAPI, synchronous SQLAlchemy 2.0 and Pydantic v2 with MySQL. The frontend uses HTML, CSS, vanilla JavaScript and Bootstrap 5. Chart.js supplies the dashboard chart.
+## Features
 
-## Start locally
+- Manage products, categories and suppliers, with search, filters and pagination.
+- Record Stock In and Stock Out with validation and insufficient-stock protection.
+- Review transaction history and identify low-stock products.
+- View dashboard metrics, inventory valuation and reports, with CSV exports.
+- Sign in with JWT bearer authentication and role-based permissions.
 
-Use Python 3.11 or newer and MySQL 8.0.16 or newer with InnoDB. Run these commands from the project root in PowerShell.
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Interface | HTML, CSS, vanilla JavaScript, Bootstrap 5, Chart.js |
+| API | Python, FastAPI, Pydantic v2, Uvicorn |
+| Data | MySQL, SQLAlchemy 2.0, Alembic |
+| Tests | Pytest, FastAPI TestClient, isolated SQLite databases |
+
+## Architecture
+
+The browser calls FastAPI with `fetch()`. Routers validate requests and call services, which enforce business rules and use SQLAlchemy sessions to access MySQL. Security dependencies validate tokens and enforce roles. Alembic manages database schema changes.
+
+See the [architecture diagram](docs/architecture.md) and [database design](docs/database.md).
+
+## Project structure
+
+~~~text
+backend/
+  app/
+    config.py           Environment settings
+    database.py         SQLAlchemy engine and session factory
+    dependencies.py     Request-scoped database sessions
+    security.py         JWT validation and role checks
+    main.py             FastAPI setup and frontend serving
+    models/             Database tables and relationships
+    schemas/            API request and response validation
+    routers/            HTTP endpoints
+    services/           Inventory, catalog, account and reporting logic
+  migrations/           Alembic configuration and schema revisions
+  create_admin.py      Local administrator setup
+frontend/
+  index.html            Dashboard page
+  pages/                Other HTML pages
+  static/
+    css/                Application styling
+    js/                 API helpers, shared UI and page behavior
+    vendor/             Bundled Bootstrap and Chart.js with notices
+tests/                  Automated tests
+docs/                   Architecture and learning guides
+alembic.ini             Migration configuration
+.env.example            Configuration template
+requirements.txt        Python dependencies
+~~~
+
+## Database design
+
+- **Users** store password hashes, roles and token versions.
+- **Categories** group products. **Suppliers** can be linked to products and purchases.
+- **Products** have a unique SKU, prices, a stock balance and a reorder level.
+- **Inventory transactions** link a product and responsible user, and optionally a supplier for purchases. They retain quantity, price and timestamp.
+
+Foreign keys preserve references. Prices use decimal columns. See the [ER diagram and normalization notes](docs/database.md).
+
+## Windows setup
+
+Prerequisites are Python 3.11 or newer and MySQL 8.0.16 or newer with InnoDB. Run the commands in PowerShell from the project root.
+
+### 1. Create the virtual environment
 
 ~~~powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ~~~
 
-### Configure MySQL
+### 2. Configure MySQL
 
-Sign in to MySQL as an administrator. For a new local setup, replace the password placeholder in the following SQL with a password you choose. If the database and user already exist, keep them and verify that the user has access to the database.
+Sign in to MySQL as an administrator. For a new local installation, replace the password placeholder before running this SQL. If the database and user already exist, keep them and verify their permissions.
 
 ~~~sql
 CREATE DATABASE stockflow CHARACTER SET utf8mb4;
@@ -24,101 +86,70 @@ CREATE USER 'stockflow_user'@'localhost' IDENTIFIED BY '<choose-a-local-password
 GRANT ALL PRIVILEGES ON stockflow.* TO 'stockflow_user'@'localhost';
 ~~~
 
-Edit `.env` with your local database settings, including `DB_PASSWORD`. The application and Alembic both read this file from the project root. Keep `.env` private and never commit it. Generate a random JWT secret with the following command and put the result in `JWT_SECRET`.
+Edit the new `.env` file locally. Set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` to match your MySQL setup. Generate a random secret and put it in `JWT_SECRET` as a value of at least 32 characters.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
 ~~~
 
-Apply migrations and create the first admin. The command prompts for an email and password without displaying the password.
+Keep `.env` private. The app and Alembic load it from the project root. Process environment variables take precedence. Public registration is disabled by default.
+
+### 3. Apply migrations and create an administrator
+
+Back up any existing database before applying migrations.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m backend.create_admin
+~~~
+
+Enter an email and a password of at least 12 characters when prompted. Password entry is hidden. The command leaves an existing account unchanged.
+
+### 4. Start the application
+
+~~~powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload
 ~~~
 
-Open [StockFlow](http://127.0.0.1:8000/) and sign in. [Swagger UI](http://127.0.0.1:8000/docs) provides interactive API documentation. In Swagger, use **Authorize** with the account email as the username.
+Open [StockFlow](http://127.0.0.1:8000/) and sign in. The same server serves the frontend and [Swagger UI](http://127.0.0.1:8000/docs). In Swagger, use **Authorize** with the account email and password.
 
-If an account already exists, the admin command leaves it unchanged. Create a new admin email or use an existing administrator to manage accounts through the users API. Existing users receive the staff role when migration 0003 is applied.
+## Access control
 
-## Project map
+Login returns a short-lived JWT bearer token. Protected endpoints validate the token and active account. Signing out invalidates existing tokens for that account.
 
-~~~text
-backend/
-  create_admin.py            Local first-admin setup
-  app/
-    main.py                  FastAPI setup, routes, errors and frontend serving
-    config.py                Environment settings
-    database.py              SQLAlchemy engine, base and session factory
-    dependencies.py          Request database sessions
-    security.py              Token validation and admin checks
-    models/                  Database tables and relationships
-    schemas/                 Pydantic request and response validation
-    routers/                 HTTP endpoints grouped by feature
-    services/                Inventory, catalog, reporting and account logic
-  migrations/
-    env.py                   Alembic database configuration
-    versions/                Ordered database changes
-frontend/
-  index.html                 Dashboard page
-  pages/                     Other HTML pages
-  static/
-    css/style.css            StockFlow styling
-    js/                      Shared API and UI helpers
-    js/pages/                Page-specific behavior
-    vendor/                  Local Bootstrap and Chart.js bundles
-tests/                       Pytest database, API and frontend checks
-docs/                        Detailed learning guides
-alembic.ini                  Migration configuration
-requirements.txt             Python dependencies
-.env.example                 Safe configuration template
-AGENTS.md                    Project development instructions
-~~~
+| Action | Admin | Staff |
+| --- | --- | --- |
+| View products, categories and suppliers | Yes | Yes |
+| Record purchases and sales | Yes | Yes |
+| View transaction history | Yes | Yes |
+| Manage catalog records | Yes | No |
+| View dashboard, reports and CSV exports | Yes | No |
+| Manage users | Yes | No |
 
-## How the code fits together
+## Business rules and errors
 
-1. A page calls `fetch()` through `frontend/static/js/api.js`.
-2. A router in `backend/app/routers/` receives the HTTP request.
-3. A Pydantic schema checks the input. Security dependencies check the user and role.
-4. A service applies the business rules using a SQLAlchemy session.
-5. MySQL stores the data and the API returns JSON to the page.
+- SKUs are unique and prices cannot be negative.
+- Movement quantities must be positive integers. Purchases increase stock and sales decrease it.
+- Sales cannot exceed available stock. A conditional database update and history insert succeed or roll back together.
+- Products with transaction history are archived when removed. Other products can be deleted.
+- Transaction history is read-only through the API.
 
-Products belong to categories and can have a preferred supplier. Each inventory transaction links a product to the responsible user. Prices use Decimal values. Stock In and Stock Out update the balance and insert history in one transaction. Products with history are archived when removed.
+API errors use a JSON `detail` field. Common responses include `401` for missing or invalid authentication, `403` for insufficient permissions, `404` for missing records, `409` for conflicts such as insufficient stock, `422` for invalid input and `503` for unavailable configuration or database access.
 
-Admins manage the catalog, users and reports. Staff can view products, categories, suppliers and transaction history, and record stock movements. Tokens expire and signing out revokes the account's existing tokens.
-
-## Verify the project
+## Automated tests
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m alembic current
 ~~~
 
-Tests use isolated SQLite databases and do not modify MySQL. To demonstrate the live system, sign in as admin, create a category and product, record a purchase, then record a sale. Check the stock balance, history and dashboard. Attempt a sale larger than the remaining stock and confirm it is rejected.
+Tests use isolated SQLite databases and do not modify MySQL. Verify migrations and stock concurrency against MySQL before a live demonstration.
 
-The automated suite does not verify a live MySQL connection. Configure `.env` and run migrations before the live demonstration. Back up an existing database before applying migrations.
+## Further reading
 
-## Development phases
+- [API examples](docs/api.md)
+- [Inventory movement workflow](docs/inventory-movements.md)
+- [Reporting queries](docs/reporting.md)
+- [Frontend walkthrough](docs/frontend.md)
+- [Interview walkthrough](docs/project-review.md)
 
-| Phase | Status | What to verify |
-| --- | --- | --- |
-| 1. Setup and database | Implemented | Apply migrations to your MySQL instance |
-| 2. Catalog APIs | Implemented | Create and edit categories, suppliers and products |
-| 3. Frontend | Implemented | Sign in and navigate according to role |
-| 4. Stock movements | Implemented | Test purchases, sales, rollback and insufficient stock |
-| 5. Dashboard and reports | Implemented | Check filters, charts and CSV exports |
-| 6. Testing and documentation | Implemented | Run Pytest and rehearse the demonstration |
-
-The next practical phase is a live MySQL verification. It needs a running MySQL instance and your local `.env` configuration. Keep credentials and JWT secrets private.
-
-## Learning guides
-
-- [Database design and ER diagram](docs/database.md)
-- [API endpoints and JSON examples](docs/api.md)
-- [Inventory movement logic](docs/inventory-movements.md)
-- [Frontend and JavaScript walkthrough](docs/frontend.md)
-- [Reporting SQL and responses](docs/reporting.md)
-- [Review and interview walkthrough](docs/project-review.md)
-
-This is a local learning project. Before public deployment, add HTTPS, login rate limiting, operational monitoring and a reviewed deployment security configuration. Browser tokens in session storage are accessible to same-origin scripts.
+This is a local learning project. Public deployment would require HTTPS, rate limiting and additional operational security controls. Browser tokens in session storage are accessible to same-origin scripts.
