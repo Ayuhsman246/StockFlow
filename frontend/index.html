@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StockFlow</title>
+    <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/vendor/bootstrap.bundle.min.js" defer>
+    </script>
+    <script src="/static/vendor/chart.umd.min.js" defer></script>
+    <script type="module" src="/static/js/app.js">
+    </script>
+  </head>
+  <body>
+    <div id="shell">
+    </div>
+    <template id="page-content">
+      <form id="dashboard-filters" class="panel report-filters mb-4">
+        <div>
+          <label class="form-label" for="start">From (UTC)</label>
+          <input id="start" class="form-control" type="date" required>
+        </div>
+        <div>
+          <label class="form-label" for="end">To (UTC)</label>
+          <input id="end" class="form-control" type="date" required>
+        </div>
+        <div>
+          <label class="form-label" for="category">Category</label>
+          <select id="category" class="form-select"><option value="">All categories</option></select>
+        </div>
+        <button class="btn btn-primary">Apply filters</button>
+      </form>
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Overview</span>
+          <h2>Inventory snapshot</h2>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" href="/products">View products <span data-icon="arrow">
+          </span>
+        </a>
+      </div>
+      <div id="summary" class="metric-grid dashboard-metrics" aria-live="polite">
+      </div>
+      <div class="panel mt-4">
+        <div class="panel-heading"><div><h2>Stock movement value</h2><p>Daily purchase and sales amounts for the selected dates.</p></div></div>
+        <div class="chart-area"><canvas id="activity-chart" role="img" aria-label="Daily purchase and sales amounts"></canvas></div>
+      </div>
+      <div class="panel mt-4">
+        <div class="panel-heading">
+          <div>
+            <h2>Recent transactions</h2>
+            <p>Latest stock movements across your inventory.</p>
+          </div>
+          <a class="text-link" href="/history">View history →</a>
+        </div>
+        <div id="recent">
+        </div>
+      </div>
+      <div class="panel mt-4">
+        <div class="panel-heading">
+          <div>
+            <h2>Low stock</h2>
+            <p>Products at or below their reorder level.</p>
+          </div>
+          <a class="text-link" href="/products?low_stock=true">View products →</a>
+        </div>
+        <div id="low-stock">
+        </div>
+      </div>
+    </template>
+  </body>
+</html>

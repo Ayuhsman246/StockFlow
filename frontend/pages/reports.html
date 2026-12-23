@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports · StockFlow</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/vendor/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <div id="shell"></div>
+  <template id="page-content">
+    <div class="panel">
+      <div class="panel-heading">
+        <div><h2>Report builder</h2><p>Filter records and export the complete result as CSV.</p></div>
+      </div>
+      <form id="report-form" class="report-filters">
+        <div>
+          <label class="form-label" for="report-type">Report</label>
+          <select id="report-type" class="form-select">
+            <option value="inventory">Current inventory</option>
+            <option value="low-stock">Low-stock products</option>
+            <option value="purchases">Purchase history</option>
+            <option value="sales">Sales history</option>
+            <option value="valuation">Inventory valuation</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="category">Category</label>
+          <select id="category" class="form-select"><option value="">All categories</option></select>
+        </div>
+        <div>
+          <label class="form-label" for="start">From (UTC)</label>
+          <input id="start" class="form-control" type="date" disabled>
+        </div>
+        <div>
+          <label class="form-label" for="end">To (UTC)</label>
+          <input id="end" class="form-control" type="date" disabled>
+        </div>
+        <button class="btn btn-primary" type="submit">Generate report</button>
+        <button class="btn btn-outline-secondary" id="export" type="button">Export CSV</button>
+      </form>
+    </div>
+    <div id="report-totals" class="metric-grid mt-4"></div>
+    <div class="panel mt-4">
+      <div class="panel-heading"><div><h2 id="report-title">Current inventory</h2><p>Report results</p></div></div>
+      <div id="results"></div>
+    </div>
+  </template>
+</body>
+</html>

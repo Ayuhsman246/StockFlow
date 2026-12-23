@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StockFlow</title>
+    <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/vendor/bootstrap.bundle.min.js" defer>
+    </script>
+    <script type="module" src="/static/js/app.js">
+    </script>
+  </head>
+  <body>
+    <div id="shell">
+    </div>
+    <template id="page-content">
+      <div class="toolbar">
+        <div class="filter-group">
+          <input id="search" class="form-control" type="search" placeholder="Search name or SKU" aria-label="Search products">
+          <select id="category" class="form-select" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+          <select id="supplier" class="form-select" aria-label="Filter by supplier">
+            <option value="">All suppliers</option>
+          </select>
+          <label class="form-check">
+            <input id="low" class="form-check-input" type="checkbox"> Low stock</label>
+          <label class="form-check">
+            <input id="archived" class="form-check-input" type="checkbox"> Include archived</label>
+        </div>
+        <button id="add" class="btn btn-primary">+ Add product</button>
+      </div>
+      <div class="panel">
+        <div id="results">
+        </div>
+      </div>
+    </template>
+  </body>
+</html>

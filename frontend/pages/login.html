@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · StockFlow</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/vendor/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <div id="shell"></div>
+  <template id="page-content">
+    <main class="login-layout">
+      <div class="login-card panel">
+        <div class="brand-mark mb-4" data-icon="box"></div>
+        <div class="eyebrow">StockFlow workspace</div>
+        <h1>Welcome back</h1>
+        <p class="text-muted">Sign in to manage your inventory.</p>
+        <form id="login-form">
+          <div class="mb-3">
+            <label class="form-label" for="email">Email address</label>
+            <input id="email" name="email" class="form-control" type="email" autocomplete="username" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="password">Password</label>
+            <input id="password" name="password" class="form-control" type="password" autocomplete="current-password" required>
+          </div>
+          <div id="login-error" class="alert alert-danger d-none" role="alert"></div>
+          <button class="btn btn-primary w-100" type="submit">Sign in</button>
+        </form>
+        <p class="small text-muted mt-4 mb-0">Need an account? Ask your administrator to create one.</p>
+      </div>
+    </main>
+  </template>
+</body>
+</html>

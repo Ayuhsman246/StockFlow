@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StockFlow</title>
+    <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/vendor/bootstrap.bundle.min.js" defer>
+    </script>
+    <script type="module" src="/static/js/app.js">
+    </script>
+  </head>
+  <body>
+    <div id="shell">
+    </div>
+    <template id="page-content">
+      <div class="toolbar">
+        <div class="filter-group">
+          <select id="type" class="form-select" aria-label="Transaction type">
+            <option value="">All types</option>
+            <option value="PURCHASE">Purchase</option>
+            <option value="SALE">Sale</option>
+          </select>
+          <input id="product-id" class="form-control" type="number" min="1" placeholder="Product ID" aria-label="Filter by product ID">
+        </div>
+      </div>
+      <div class="panel">
+        <div id="results">
+        </div>
+      </div>
+    </template>
+  </body>
+</html>
