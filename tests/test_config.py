@@ -1,10 +1,11 @@
 from pathlib import Path
 
-from backend.app.config import PROJECT_ROOT, Settings
+from backend.app.config import LOCAL_ENV_FILE, PROJECT_ROOT, Settings
 
 
 def test_default_env_file_is_project_root():
-    assert Settings.model_config["env_file"] == PROJECT_ROOT / ".env"
+    assert LOCAL_ENV_FILE == PROJECT_ROOT / ".env"
+    assert Settings.model_config["env_file"] is None  # Tests do not load local credentials.
     assert PROJECT_ROOT == Path(__file__).resolve().parents[1]
 
 

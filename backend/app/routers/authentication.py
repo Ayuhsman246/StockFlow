@@ -5,6 +5,7 @@ from fastapi import Depends
 
 from backend.app.config import get_settings
 from backend.app.dependencies import DatabaseSession
+from backend.app.rate_limit import limit_login_attempts
 from backend.app.schemas.api import LoginRequest, TokenResponse
 from backend.app.schemas.user import UserCreate, UserRead
 from backend.app.security import CurrentUser, issue_token, signing_key
@@ -22,14 +23,14 @@ def register(data: UserCreate, session: DatabaseSession):
     return create_user(session, data)
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, dependencies=[Depends(limit_login_attempts)])
 def login(data: LoginRequest, session: DatabaseSession):
     signing_key()
     user = authenticate(session, data)
     return TokenResponse(access_token=issue_token(user))
 
 
-@router.post("/token", response_model=TokenResponse)
+@router.post("/token", response_model=TokenResponse, dependencies=[Depends(limit_login_attempts)])
 def token(session: DatabaseSession, form: Annotated[OAuth2PasswordRequestForm, Depends()]):
     signing_key()
     try:

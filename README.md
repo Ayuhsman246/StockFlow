@@ -144,6 +144,50 @@ API errors use a JSON `detail` field. Common responses include `401` for missing
 
 Tests use isolated SQLite databases and do not modify MySQL. Verify migrations and stock concurrency against MySQL before a live demonstration.
 
+## Deploying to Render
+
+The included `render.yaml` describes one FastAPI web service. It serves both the API and the frontend. It does not create a database. The Blueprint uses a paid Starter instance because Render's pre-deploy command is available for paid web services. Review costs before creating resources.
+
+### Prerequisites
+
+- A managed MySQL 8.0.16 or newer database with InnoDB and TLS support. Render's PostgreSQL service is not a MySQL replacement.
+- Network access from the Render service to the MySQL host. Restrict database access to the service's outbound addresses where supported.
+- A database account with the permissions needed for migrations and application writes, and a recent database backup.
+- A Git repository containing the project, excluding `.env` and other secrets.
+
+### Environment variables
+
+Set these in Render's environment settings. Keep credentials in the secret settings and never commit them.
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_ENV` | Set to `production` on Render. This disables loading the local `.env` file. |
+| `DB_HOST`, `DB_PORT` | Managed MySQL hostname and port. Use the hostname covered by its TLS certificate. |
+| `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL account, password and database name. |
+| `DB_TLS` | Enable verified TLS for MySQL. Required in production. |
+| `DB_SSL_CA` | Optional path to a provider CA certificate. Without it, the system trust store is used. |
+| `JWT_SECRET` | Random signing secret of at least 32 characters. Use a password manager to generate and store it. |
+| `TOKEN_MINUTES` | Token lifetime in minutes, at most 60 in production. |
+| `CORS_ORIGINS` | JSON array of explicit HTTPS origins. Use an empty array for the same-origin frontend. |
+| `ALLOW_REGISTRATION` | Keep disabled in production. Admins create staff accounts. |
+
+The Blueprint supplies non-secret production settings and prompts for database settings and the JWT secret. If your provider uses a private CA, add its certificate as a Render secret file and set `DB_SSL_CA` to its mounted path. The certificate must validate the configured hostname.
+
+### Deployment steps
+
+1. Provision the managed MySQL database and restricted account separately. Enable TLS and configure its network rules. Confirm the provider supports the MySQL version and InnoDB constraints used by the migrations.
+2. In Render, create a Blueprint from the repository and review `render.yaml` and its cost. Enter the environment variables above through Render's settings. Do not upload your local `.env`.
+3. Render installs dependencies, then runs `python -m alembic upgrade head` as the pre-deploy command. Review migration output before continuing if it fails. MySQL DDL can commit implicitly, so back up first and investigate partial migrations before retrying.
+4. The service starts Uvicorn on Render's `$PORT`. Check `/api/ready` on the service URL for database readiness and `/api/health` for process liveness. Open the service URL to see the frontend and `/docs` for Swagger.
+5. Open the service's trusted Render shell and run `python -m backend.create_admin`. Enter the admin email and password at the prompts. Password entry is hidden. Do not put the password in a command or logs. If shell access is unavailable, run the command from a trusted machine with the same production environment settings and authorized database access.
+6. Sign in over HTTPS, create a category and product, and test a purchase and sale. Confirm Staff cannot access admin-only reports or user management. Check the backup and monitoring configuration.
+
+Render's [FastAPI guide](https://render.com/docs/deploy-fastapi), [Blueprint reference](https://render.com/docs/blueprint-spec) and [health-check guide](https://render.com/docs/health-checks) explain the platform settings.
+
+### Production limitations
+
+The login limiter is in memory and applies per process and client address. Behind a proxy, multiple users may share an address. Configure trusted proxy handling and edge rate limiting for the hosting environment before broader public access. Browser bearer tokens are stored in session storage and remain accessible to same-origin scripts. Use a dedicated demo database with non-sensitive data, monitor errors and keep dependencies updated.
+
 ## Further reading
 
 - [API examples](docs/api.md)
@@ -152,4 +196,4 @@ Tests use isolated SQLite databases and do not modify MySQL. Verify migrations a
 - [Frontend walkthrough](docs/frontend.md)
 - [Interview walkthrough](docs/project-review.md)
 
-This is a local learning project. Public deployment would require HTTPS, rate limiting and additional operational security controls. Browser tokens in session storage are accessible to same-origin scripts.
+StockFlow is a learning project. The Render configuration is prepared for a limited portfolio demonstration. Review the production limitations and verify the managed MySQL connection before making it public.

@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: stockflow
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: python -m alembic upgrade head
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /api/ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.13"
+      - key: APP_ENV
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_TLS
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: TOKEN_MINUTES
+        value: "30"
+      - key: CORS_ORIGINS
+        value: '[]'
+      - key: ALLOW_REGISTRATION
+        value: "false"

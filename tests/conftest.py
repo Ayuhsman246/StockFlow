@@ -1,3 +1,8 @@
+import os
+
+# Tests must never load the developer's local .env file.
+os.environ["APP_ENV"] = "test"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
